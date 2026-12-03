@@ -43,3 +43,21 @@ export function parseCard(text: string): ParsedCard {
     joinedYear: joined ? Number(joined[2]) : null,
   };
 }
+
+export type ParsedLink = { artist1: string; artist2: string; sharedCount: number | null; genre: string };
+
+/** Pulls the details out of the "How you're connected" screen. */
+export function parseLink(text: string): ParsedLink {
+  const flat = text.replace(/\s+/g, " ");
+  const hop = flat.match(/hop from (.+?) to (.+?) without/i);
+  const count = flat.match(/(\d+) of your top artists/i);
+  const genre = flat.match(/share (.+?) as a ?top genre/i);
+  return {
+    artist1: hop?.[1].trim() ?? "",
+    artist2: hop?.[2].trim() ?? "",
+    sharedCount: count ? Number(count[1]) : null,
+    genre: genre?.[1].trim() ?? "",
+  };
+}
+
+export const isLinkScreen = (text: string) => /hop from|how you.?re connected|top artists are the same/i.test(text);

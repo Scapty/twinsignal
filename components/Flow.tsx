@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { parseCard } from "@/lib/parse";
+import { isLinkScreen, parseCard, parseLink } from "@/lib/parse";
 import { LISTENS } from "@/lib/types";
 import { CityField, Joined, Pick, SignPick, type CityChoice } from "./Fields";
 import Waves from "./Waves";
@@ -10,7 +10,7 @@ import Waves from "./Waves";
 type Step = "intro" | "card" | "you";
 const TUNE: Record<Step, number> = { intro: 0, card: 0.45, you: 0.78 };
 
-async function readScreenshot(file: File): Promise<string> {
+async function readScreenshots(files: File[]): Promise<string[]> {
   const { createWorker } = await import("tesseract.js");
   // The engine is served from this site and runs in the browser: the image is never uploaded.
   const worker = await createWorker("eng", 1, {
@@ -19,7 +19,9 @@ async function readScreenshot(file: File): Promise<string> {
     langPath: `${location.origin}/ocr`,
   });
   try {
-    return (await worker.recognize(file)).data.text;
+    const texts: string[] = [];
+    for (const file of files) texts.push((await worker.recognize(file)).data.text);
+    return texts;
   } finally {
     await worker.terminate();
   }
@@ -35,7 +37,7 @@ export default function Flow({ count }: { count: number }) {
   const [error, setError] = useState("");
   const [mine, setMine] = useState<string | null>(null);
 
-  const [twin, setTwin] = useState({ city: "", age: "", sign: "", listens: "", joinedMonth: "", joinedYear: "", artist1: "", artist2: "" });
+  const [twin, setTwin] = useState({ city: "", age: "", sign: "", listens: "", joinedMonth: "", joinedYear: "", artist1: "", artist2: "", sharedCount: "", genre: "" });
   const [self, setSelf] = useState({ age: "", sign: "", joinedMonth: "", joinedYear: "", email: "", website: "" });
   const [city, setCity] = useState<CityChoice | null>(null);
   const t = (k: keyof typeof twin) => (v: string) => setTwin((s) => ({ ...s, [k]: v }));
@@ -45,19 +47,28 @@ export default function Flow({ count }: { count: number }) {
     try { setMine(localStorage.getItem("twinsignal")); } catch {}
   }, []);
 
-  async function onFile(file?: File) {
-    if (!file) return;
+  async function onFiles(list: FileList | null) {
+    const files = Array.from(list ?? []).slice(0, 2);
+    if (!files.length) return;
     setReading(true);
     setReadNote("");
     try {
-      const card = parseCard(await readScreenshot(file));
-      setTwin((p) => ({
-        ...p,
-        city: card.city, age: card.age ? String(card.age) : "", sign: card.sign, listens: card.listens,
-        joinedMonth: card.joinedMonth ? String(card.joinedMonth) : "", joinedYear: card.joinedYear ? String(card.joinedYear) : "",
-      }));
-      const got = [card.city, card.age, card.sign].filter(Boolean).length;
-      setReadNote(got === 3 ? "Read from your screenshot. Check it, fix anything that is off." : "We could not read everything. Fill in the gaps by hand.");
+      let gotCard = false;
+      for (const text of await readScreenshots(files)) {
+        if (isLinkScreen(text)) {
+          const link = parseLink(text);
+          setTwin((p) => ({ ...p, artist1: link.artist1, artist2: link.artist2, sharedCount: link.sharedCount ? String(link.sharedCount) : "", genre: link.genre }));
+        } else {
+          const card = parseCard(text);
+          gotCard = Boolean(card.city && card.age && card.sign);
+          setTwin((p) => ({
+            ...p,
+            city: card.city, age: card.age ? String(card.age) : "", sign: card.sign, listens: card.listens,
+            joinedMonth: card.joinedMonth ? String(card.joinedMonth) : "", joinedYear: card.joinedYear ? String(card.joinedYear) : "",
+          }));
+        }
+      }
+      setReadNote(gotCard ? "Read from your screenshots. Check it, fix anything that is off." : "We could not read everything. Fill in the gaps by hand.");
     } catch {
       setReadNote("We could not read that image. Type the details in instead.");
     }
@@ -94,38 +105,37 @@ export default function Flow({ count }: { count: number }) {
     <main className="page">
       <header className="bar">
         <Link href="/" className="brand" onClick={() => setStep("intro")}><span className="dot" />Twin Signal</Link>
-        <Link href="/about" className="dim">How it works</Link>
+        <Link href="/about" className="chip">How it works</Link>
       </header>
 
       {step === "intro" && (
-        <h1>Someone is playing <em>your songs.</em></h1>
+        <h1><span className="ln">Someone</span><span className="ln">is playing</span><span className="ln"><em>your songs.</em></span></h1>
       )}
       <Waves tune={TUNE[step]} slim={step !== "intro"} />
-      <div className="dial"><span className="needle" style={{ left: `${18 + TUNE[step] * 64}%` }} /></div>
 
       {step === "intro" && (
-        <>
+        <div className="stage">
           <p className="lede">
             Wrapped told you your audio twin exists. It did not tell you who. Put your signal on air, and we email you the moment theirs shows up.
           </p>
           <div className="cta">
             <button className="btn" disabled={reading} onClick={() => fileRef.current?.click()}>
-              {reading ? "Reading your card…" : "Drop your twin card"}
+              {reading ? <><span className="spin" />Reading your screenshots</> : "Add your twin screenshots"}
             </button>
             <button className="link" onClick={() => setStep("card")}>or type it in</button>
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+            <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => onFiles(e.target.files)} />
           </div>
           <p className="note">
-            Use the screenshot that starts with “Your audio twin is close to”. It is read on your device and never uploaded.
+            Two Wrapped screens: “Your audio twin is close to” and “How you’re connected”. They are read on your device and never uploaded.
           </p>
           {mine && <p className="note"><Link href={`/s/${mine}`}>You are already on air. Open your signal →</Link></p>}
           {count > 0 && <p className="note">{count.toLocaleString("en")} {count === 1 ? "signal" : "signals"} on air right now.</p>}
-        </>
+        </div>
       )}
 
       {step === "card" && (
-        <form onSubmit={(e) => { e.preventDefault(); setStep("you"); scrollTo(0, 0); }}>
-          <p className="step">01 / Their card</p>
+        <form className="stage" onSubmit={(e) => { e.preventDefault(); setStep("you"); scrollTo(0, 0); }}>
+          <p className="step">Step 1 of 2</p>
           <h2>What Wrapped says about <em>your twin</em></h2>
           {readNote && <p className="note">{readNote}</p>}
           <div className="rows">
@@ -138,12 +148,17 @@ export default function Flow({ count }: { count: number }) {
               <Pick id="t-listens" value={twin.listens} onChange={t("listens")} options={LISTENS} placeholder="Optional" /></div>
             <div className="row"><span className="k">Joined Spotify</span>
               <Joined month={twin.joinedMonth} year={twin.joinedYear} onMonth={t("joinedMonth")} onYear={t("joinedYear")} /></div>
-            <div className="row"><label htmlFor="t-a1">Connected by</label>
-              <div className="pair">
-                <input id="t-a1" value={twin.artist1} onChange={(e) => t("artist1")(e.target.value)} placeholder="Artist" maxLength={60} />
-                <input aria-label="Second artist" value={twin.artist2} onChange={(e) => t("artist2")(e.target.value)} placeholder="Artist" maxLength={60} />
-              </div>
-              <small>Optional. The two artists on your “How you’re connected” screen.</small></div>
+          </div>
+          <p className="sub">How you’re connected (optional, makes the match surer)</p>
+          <div className="rows">
+            <div className="row"><label htmlFor="t-a1">You hop from</label>
+              <input id="t-a1" value={twin.artist1} onChange={(e) => t("artist1")(e.target.value)} placeholder="Artist" maxLength={60} /></div>
+            <div className="row"><label htmlFor="t-a2">To</label>
+              <input id="t-a2" value={twin.artist2} onChange={(e) => t("artist2")(e.target.value)} placeholder="Artist" maxLength={60} /></div>
+            <div className="row"><label htmlFor="t-count">Artists in common</label>
+              <input id="t-count" inputMode="numeric" value={twin.sharedCount} onChange={(e) => t("sharedCount")(e.target.value.replace(/\D/g, "").slice(0, 3))} placeholder="00" /></div>
+            <div className="row"><label htmlFor="t-genre">Shared genre</label>
+              <input id="t-genre" value={twin.genre} onChange={(e) => t("genre")(e.target.value)} placeholder="Genre" maxLength={60} /></div>
           </div>
           <div className="actions">
             <button className="btn">Next: you</button>
@@ -153,8 +168,8 @@ export default function Flow({ count }: { count: number }) {
       )}
 
       {step === "you" && (
-        <form onSubmit={submit}>
-          <p className="step">02 / You</p>
+        <form className="stage" onSubmit={submit}>
+          <p className="step">Step 2 of 2</p>
           <h2>What their card says about <em>you</em></h2>
           <p className="note">Your twin’s Wrapped describes you the same way. This is how we tell it is really them. It is never shown publicly.</p>
           <div className="rows">
@@ -172,7 +187,7 @@ export default function Flow({ count }: { count: number }) {
           </div>
           {error && <p className="error" role="alert">{error}</p>}
           <div className="actions">
-            <button className="btn" disabled={busy}>{busy ? "Going on air…" : "Go on air"}</button>
+            <button className="btn" disabled={busy}>{busy ? <><span className="spin" />Going on air</> : "Go on air"}</button>
             <button type="button" className="link" onClick={() => setStep("card")}>Back</button>
           </div>
           <p className="note">18+ only. We store what you typed here and nothing else. You can take your signal off air at any time.</p>

@@ -13,6 +13,8 @@ create table if not exists signals (
   twin_joined_month int,
   twin_joined_year int,
   artists text[] not null default '{}',
+  shared_count int,
+  genre text,
   self_city text not null,
   self_lat double precision not null,
   self_lon double precision not null,

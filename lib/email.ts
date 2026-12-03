@@ -6,11 +6,11 @@ export function siteUrl() {
 
 /** Sends through Resend. Without an API key (local dev) the mail is printed instead. */
 async function send(to: string, subject: string, lines: string[], link?: { href: string; label: string }) {
-  const html = `<div style="font-family:ui-monospace,Menlo,monospace;background:#0d0c0b;color:#f1ebdf;padding:32px;font-size:15px;line-height:1.6">
-<p style="color:#ff4a1c;letter-spacing:.12em;margin:0 0 20px">TWIN SIGNAL</p>
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:#0b0d0b;color:#f3f1ea;padding:32px;font-size:15px;line-height:1.6">
+<p style="color:#1ed760;letter-spacing:.12em;margin:0 0 20px">TWIN SIGNAL</p>
 ${lines.map((l) => `<p style="margin:0 0 14px">${esc(l)}</p>`).join("")}
-${link ? `<p style="margin:24px 0"><a href="${link.href}" style="background:#ff4a1c;color:#0d0c0b;padding:12px 18px;text-decoration:none;font-weight:700">${esc(link.label)}</a></p>` : ""}
-<p style="color:#8a8378;font-size:12px;margin-top:28px">Fan-made. Not affiliated with Spotify.</p></div>`;
+${link ? `<p style="margin:24px 0"><a href="${link.href}" style="background:#1ed760;color:#0b0d0b;padding:13px 22px;border-radius:999px;text-decoration:none;font-weight:700">${esc(link.label)}</a></p>` : ""}
+<p style="color:#8d918a;font-size:12px;margin-top:28px">Fan-made. Not affiliated with Spotify.</p></div>`;
   const text = [...lines, link ? `${link.label}: ${link.href}` : ""].join("\n\n");
   const key = process.env.RESEND_API_KEY;
   if (!key) {

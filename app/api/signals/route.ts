@@ -50,6 +50,8 @@ export async function POST(req: Request) {
     twin_joined_year: int(twin.joinedYear, 2006, 2026),
     artists: (Array.isArray(twin.artists) ? twin.artists : [])
       .map((a: unknown) => String(a).trim().slice(0, 60)).filter(Boolean).slice(0, 4),
+    shared_count: int(twin.sharedCount, 1, 500),
+    genre: String(twin.genre ?? "").trim().slice(0, 60) || null,
     self_city: `${selfCity.name}, ${selfCity.cc}`,
     self_lat: selfCity.lat,
     self_lon: selfCity.lon,

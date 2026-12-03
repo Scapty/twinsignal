@@ -38,6 +38,8 @@ export type Signal = {
   twin_joined_month: number | null;
   twin_joined_year: number | null;
   artists: string[];
+  shared_count: number | null; // "N of your top artists are the same"
+  genre: string | null; // shared top genre
   self_city: string;
   self_lat: number;
   self_lon: number;

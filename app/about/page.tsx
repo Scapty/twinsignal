@@ -29,7 +29,7 @@ export default function About() {
     <main className="page faq">
       <header className="bar">
         <Link href="/" className="brand"><span className="dot" />Twin Signal</Link>
-        <Link href="/" className="dim">Back</Link>
+        <Link href="/" className="chip">Back</Link>
       </header>
       <h2>How it <em>works</em></h2>
       {QA.map(([q, a]) => (

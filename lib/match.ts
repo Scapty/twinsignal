@@ -38,5 +38,8 @@ export function scoreMatch(a: Signal, b: Signal): number | null {
   if (ab == null || ba == null) return null;
   const mine = new Set(a.artists.map(norm));
   const shared = b.artists.filter((x) => mine.has(norm(x))).length;
-  return ab + ba + shared * 2;
+  // Both twins see the same "How you're connected" screen, as far as we know.
+  const sameCount = a.shared_count != null && a.shared_count === b.shared_count ? 3 : 0;
+  const sameGenre = a.genre && b.genre && norm(a.genre) === norm(b.genre) ? 2 : 0;
+  return ab + ba + shared * 2 + sameCount + sameGenre;
 }

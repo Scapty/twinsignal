@@ -1,10 +1,15 @@
 "use client";
 import { useEffect, useRef } from "react";
 
+const GREEN = "30,215,96";
+const PAPER = "243,241,234";
+const STRANDS = 6;
+
 /**
- * Two waveforms: yours (orange) and your twin's (paper).
+ * Two ribbons of sound: yours (green) and your twin's (white).
  * `tune` goes from 0 (far apart) to 1 (locked in phase). `solo` hides the twin
  * behind a faint ghost: you are on air but nobody has answered yet.
+ * The ribbons swell under the pointer.
  */
 export default function Waves({ tune, solo = false, slim = false }: { tune: number; solo?: boolean; slim?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -17,7 +22,7 @@ export default function Waves({ tune, solo = false, slim = false }: { tune: numb
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, raf = 0, cur = target.current, pointer = 0.5;
+    let w = 0, h = 0, raf = 0, cur = target.current, pointer = -1, touch = 0;
 
     // Called from the draw loop, so a resize never leaves a cleared, empty frame.
     const resize = () => {
@@ -29,40 +34,57 @@ export default function Waves({ tune, solo = false, slim = false }: { tune: numb
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    const onMove = (e: PointerEvent) => (pointer = e.clientX / innerWidth);
+    const onMove = (e: PointerEvent) => {
+      pointer = e.clientX / innerWidth;
+      touch = 1;
+    };
 
     // A voice-like shape: three sines under an envelope that pins both ends to the axis.
-    const y = (u: number, t: number, detune: number, phase: number) => {
+    const shape = (u: number, t: number, detune: number, phase: number) => {
       const f = 1 + detune;
-      return Math.sin(Math.PI * u) ** 1.4 *
+      const swell = 1 + 0.55 * touch * Math.exp(-((u - pointer) ** 2) / 0.012);
+      return swell * Math.sin(Math.PI * u) ** 1.4 *
         (Math.sin(u * 9 * f + t * 1.3 + phase) * 0.55 + Math.sin(u * 23 * f - t * 0.9 + phase * 1.7) * 0.27 + Math.sin(u * 47 * f + t * 2.2) * 0.1);
     };
-    const line = (t: number, color: string, detune: number, phase: number, alpha: number, width: number) => {
-      const amp = h * 0.42;
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += 3) {
-        const py = h / 2 + amp * y(x / w, t, detune, phase);
-        if (x) ctx.lineTo(x, py);
-        else ctx.moveTo(x, py);
+
+    // One ribbon = several strands of the same wave, each slightly behind the last and fainter.
+    const ribbon = (t: number, rgb: string, detune: number, phase: number, strength: number, spread: number) => {
+      for (let i = STRANDS - 1; i >= 0; i--) {
+        const k = i / (STRANDS - 1);
+        const fade = ctx.createLinearGradient(0, 0, w, 0);
+        const a = strength * (1 - k) ** 1.6;
+        fade.addColorStop(0, `rgba(${rgb},0)`);
+        fade.addColorStop(0.18, `rgba(${rgb},${a})`);
+        fade.addColorStop(0.82, `rgba(${rgb},${a})`);
+        fade.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 4) {
+          const y = h / 2 + h * 0.36 * (1 - k * 0.3) * shape(x / w, t - k * spread, detune, phase + k * spread * 1.5);
+          if (x) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
+        }
+        ctx.strokeStyle = fade;
+        ctx.lineWidth = i ? 1.2 : 2.6;
+        ctx.stroke();
       }
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
     };
+
     const frame = (ms: number) => {
       resize();
       const t = still ? 0 : ms / 1000;
-      cur += (target.current - cur) * 0.035;
+      cur += (target.current - cur) * 0.03;
+      touch *= 0.985;
       const off = 1 - cur; // how far the twin's wave is from yours
-      const locked = off < 0.02;
+      const locked = off < 0.03;
       ctx.clearRect(0, 0, w, h);
-      ctx.shadowColor = "#ff4a1c";
-      ctx.shadowBlur = locked ? 22 : 0;
-      line(t, "#ff4a1c", 0, 0, 1, 2);
-      if (soloRef.current) line(t, "#f1ebdf", 0.4, t * 0.25, 0.14, 1);
-      else line(t, "#f1ebdf", off * (0.36 + (pointer - 0.5) * 0.3), off * Math.PI, locked ? 1 : 0.8, locked ? 2.5 : 1.5);
-      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "lighter"; // overlapping strands add up to a glow
+      ctx.shadowColor = `rgba(${GREEN},0.9)`;
+      ctx.shadowBlur = locked ? 26 + 8 * Math.sin(t * 2) : 10;
+      ribbon(t, GREEN, 0, 0, 1, 0.5);
+      ctx.shadowBlur = 0;
+      if (soloRef.current) ribbon(t, PAPER, 0.4, t * 0.25, 0.16, 0.3);
+      else ribbon(t, PAPER, off * 0.36, off * Math.PI, locked ? 0.95 : 0.7, 0.5 * off + 0.08);
+      ctx.globalCompositeOperation = "source-over";
       raf = requestAnimationFrame(frame);
     };
 

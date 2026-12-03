@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Waves from "./Waves";
 
-export type Hit = { id: string; who: string; theirCard: string; sharedArtists: string[]; mine: boolean; theirs: boolean; email: string | null };
+export type Hit = { id: string; who: string; theirCard: string; sharedArtists: string[]; sameCount: number | null; mine: boolean; theirs: boolean; email: string | null };
 type Looking = { city: string; age: number; sign: string; listens: string; joined: string };
 
 /** Draws the 1080x1920 story card people post to help their twin find them. */
@@ -13,7 +13,7 @@ async function storyCard(l: Looking): Promise<Blob> {
   const c = document.createElement("canvas");
   c.width = 1080; c.height = 1920;
   const x = c.getContext("2d")!;
-  x.fillStyle = "#0d0c0b"; x.fillRect(0, 0, 1080, 1920);
+  x.fillStyle = "#0b0d0b"; x.fillRect(0, 0, 1080, 1920);
   const wave = (color: string, f: number, ph: number, width: number, alpha: number) => {
     x.beginPath();
     for (let px = 0; px <= 1080; px += 4) {
@@ -23,29 +23,29 @@ async function storyCard(l: Looking): Promise<Blob> {
     }
     x.globalAlpha = alpha; x.strokeStyle = color; x.lineWidth = width; x.stroke(); x.globalAlpha = 1;
   };
-  wave("#f1ebdf", 1.3, 2.6, 4, 0.7);
-  wave("#ff4a1c", 1, 0, 6, 1);
+  wave("#f3f1ea", 1.3, 2.6, 4, 0.7);
+  wave("#1ed760", 1, 0, 6, 1);
 
-  const mono = (size: number) => `500 ${size}px "IBM Plex Mono", monospace`;
+  const mono = (size: number) => `600 ${size}px "DM Sans", sans-serif`;
   const display = (size: number) => `900 ${size}px "Big Shoulders Display", Impact, sans-serif`;
   x.textBaseline = "top";
-  x.fillStyle = "#ff4a1c"; x.beginPath(); x.arc(92, 172, 14, 0, 7); x.fill();
-  x.fillStyle = "#f1ebdf"; x.font = mono(34); x.fillText("TWIN SIGNAL", 124, 152);
+  x.fillStyle = "#1ed760"; x.beginPath(); x.arc(92, 172, 14, 0, 7); x.fill();
+  x.fillStyle = "#f3f1ea"; x.font = mono(34); x.fillText("TWIN SIGNAL", 124, 152);
   x.font = display(210);
   ["LOOKING", "FOR MY"].forEach((t, i) => x.fillText(t, 76, 270 + i * 178));
-  x.fillStyle = "#ff4a1c"; x.fillText("AUDIO TWIN", 76, 626);
+  x.fillStyle = "#1ed760"; x.fillText("AUDIO TWIN", 76, 626);
 
   // Shrink the city until it fits the card width.
-  x.fillStyle = "#f1ebdf";
+  x.fillStyle = "#f3f1ea";
   let size = 120;
   const city = l.city.toUpperCase();
   do { x.font = display(size); size -= 6; } while (x.measureText(city).width > 930 && size > 48);
-  x.font = mono(34); x.fillStyle = "#8f887c"; x.fillText("LAST HEARD CLOSE TO", 76, 880);
-  x.fillStyle = "#f1ebdf"; x.font = display(size + 6); x.fillText(city, 76, 930);
+  x.font = mono(34); x.fillStyle = "#8d918a"; x.fillText("LAST HEARD CLOSE TO", 76, 880);
+  x.fillStyle = "#f3f1ea"; x.font = display(size + 6); x.fillText(city, 76, 930);
   x.font = display(120); x.fillText(`${l.age} · ${l.sign.toUpperCase()}`, 76, 1470);
-  x.font = mono(34); x.fillStyle = "#8f887c";
+  x.font = mono(34); x.fillStyle = "#8d918a";
   x.fillText([l.joined && `JOINED ${l.joined.toUpperCase()}`, l.listens && `LISTENS: ${l.listens.toUpperCase()}`].filter(Boolean).join("  ·  "), 76, 1620);
-  x.fillStyle = "#ff4a1c"; x.font = mono(40);
+  x.fillStyle = "#1ed760"; x.font = mono(40);
   x.fillText(`IS THIS YOU? ${location.host.toUpperCase()}`, 76, 1760);
   return new Promise((res) => c.toBlob((b) => res(b!), "image/png"));
 }
@@ -96,25 +96,24 @@ export default function SignalView({ token, email, looking, hits }: { token: str
     <main className="page">
       <header className="bar">
         <Link href="/" className="brand"><span className="dot" />Twin Signal</Link>
-        <span className="dim">{locked ? "Locked" : hits.length ? "Signal picked up" : "On air"}</span>
+        <span className="chip">{locked ? "Locked" : hits.length ? "Signal picked up" : "On air"}</span>
       </header>
 
       <h1>{locked ? <>Signal <em>locked.</em></> : hits.length ? <>We picked up <em>a signal.</em></> : <>You are <em>on air.</em></>}</h1>
       <Waves tune={locked ? 1 : hits.length ? 0.86 : 0} solo={!hits.length} />
-      <div className="dial"><span className="needle" style={{ left: locked ? "82%" : hits.length ? "73%" : "18%" }} /></div>
 
       {hits.map((h) => (
         <section key={h.id} className={h.email ? "hit locked" : "hit"}>
           <p className="tag">{h.email ? "Your audio twin" : "Possible twin"}</p>
           <h2>{h.who}</h2>
-          <p className="dim">Their card says their twin is: {h.theirCard}.{h.sharedArtists.length > 0 && ` You both named ${h.sharedArtists.join(" and ")}.`}</p>
+          <p className="dim">Their card says their twin is: {h.theirCard}.{h.sharedArtists.length > 0 && ` You both named ${h.sharedArtists.join(" and ")}.`}{h.sameCount != null && ` You both have ${h.sameCount} top artists in common.`}</p>
           {h.email ? (
             <p>You both confirmed. Say hi:<br /><a className="mail" href={`mailto:${h.email}`}>{h.email}</a></p>
           ) : h.mine ? (
             <p>You confirmed. Waiting for them to do the same. We will email you.</p>
           ) : (
             <div className="actions">
-              <button className="btn" disabled={busy === h.id} onClick={() => confirm(h.id)}>That is me</button>
+              <button className={h.email ? "btn light" : "btn"} disabled={busy === h.id} onClick={() => confirm(h.id)}>That is me</button>
               <span className="note" style={{ margin: 0 }}>{h.theirs ? "They already confirmed. " : ""}Your emails are swapped only when both of you confirm.</span>
             </div>
           )}

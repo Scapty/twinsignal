@@ -36,6 +36,7 @@ export default async function SignalPage({ params }: { params: Promise<{ token: 
       who: `${other.self_age}, ${other.self_sign}, near ${other.self_city}`,
       theirCard: [`${other.twin_age}`, other.twin_sign, `close to ${other.twin_city}`, joined(other.twin_joined_month, other.twin_joined_year) && `joined ${joined(other.twin_joined_month, other.twin_joined_year)}`].filter(Boolean).join(", "),
       sharedArtists: other.artists.filter((a) => me.artists.some((b) => b.toLowerCase() === a.toLowerCase())),
+      sameCount: me.shared_count != null && me.shared_count === other.shared_count ? me.shared_count : null,
       mine, theirs,
       email: mine && theirs ? other.email : null, // only revealed once both have confirmed
     }];

@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource/big-shoulders-display/latin-800";
 import "@fontsource/big-shoulders-display/latin-900";
-import "@fontsource/ibm-plex-mono/latin-400";
-import "@fontsource/ibm-plex-mono/latin-500";
+import "@fontsource/dm-sans/latin-400";
+import "@fontsource/dm-sans/latin-500";
+import "@fontsource/dm-sans/latin-700";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     "Wrapped told you your audio twin exists. It did not tell you who. Put your signal on air and get an email the moment your twin shows up.",
   openGraph: { title: "Twin Signal", description: "Find your Wrapped audio twin. We email you when they show up." },
 };
-export const viewport: Viewport = { themeColor: "#0d0c0b" };
+export const viewport: Viewport = { themeColor: "#0b0d0b" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
