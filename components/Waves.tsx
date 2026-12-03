@@ -2,11 +2,11 @@
 import { useEffect, useRef } from "react";
 
 const GREEN = "30,215,96";
-const PAPER = "243,241,234";
+const PINK = "255,95,162";
 const STRANDS = 6;
 
 /**
- * Two ribbons of sound: yours (green) and your twin's (white).
+ * Two ribbons of sound: yours (green) and your twin's (pink). Drawn additively, so they turn white where they meet.
  * `tune` goes from 0 (far apart) to 1 (locked in phase). `solo` hides the twin
  * behind a faint ghost: you are on air but nobody has answered yet.
  * The ribbons swell under the pointer.
@@ -82,8 +82,8 @@ export default function Waves({ tune, solo = false, slim = false }: { tune: numb
       ctx.shadowBlur = locked ? 26 + 8 * Math.sin(t * 2) : 10;
       ribbon(t, GREEN, 0, 0, 1, 0.5);
       ctx.shadowBlur = 0;
-      if (soloRef.current) ribbon(t, PAPER, 0.4, t * 0.25, 0.16, 0.3);
-      else ribbon(t, PAPER, off * 0.36, off * Math.PI, locked ? 0.95 : 0.7, 0.5 * off + 0.08);
+      if (soloRef.current) ribbon(t, PINK, 0.4, t * 0.25, 0.16, 0.3);
+      else ribbon(t, PINK, off * 0.36, off * Math.PI, locked ? 0.95 : 0.7, 0.5 * off + 0.08);
       ctx.globalCompositeOperation = "source-over";
       raf = requestAnimationFrame(frame);
     };

@@ -23,7 +23,7 @@ async function storyCard(l: Looking): Promise<Blob> {
     }
     x.globalAlpha = alpha; x.strokeStyle = color; x.lineWidth = width; x.stroke(); x.globalAlpha = 1;
   };
-  wave("#f3f1ea", 1.3, 2.6, 4, 0.7);
+  wave("#ff5fa2", 1.3, 2.6, 5, 0.9);
   wave("#1ed760", 1, 0, 6, 1);
 
   const mono = (size: number) => `600 ${size}px "DM Sans", sans-serif`;

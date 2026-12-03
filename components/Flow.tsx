@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { isLinkScreen, parseCard, parseLink } from "@/lib/parse";
 import { LISTENS } from "@/lib/types";
 import { CityField, Joined, Pick, SignPick, type CityChoice } from "./Fields";
+import { Badge, Marquee, Steps } from "./Decor";
 import Upload from "./Upload";
 import Waves from "./Waves";
 
@@ -28,7 +29,9 @@ async function readScreenshots(files: File[]): Promise<string[]> {
   }
 }
 
-export default function Flow({ count }: { count: number }) {
+const SLOGANS = ["Find your audio twin", "Someone out there has your top five", "Read on your device", "We email you when they show up", "No login", "Same songs, other side of the world"];
+
+export default function Flow({ count, wanted }: { count: number; wanted: string[] }) {
   const router = useRouter();
   const [picking, setPicking] = useState(false);
   const [step, setStep] = useState<Step>("intro");
@@ -104,14 +107,17 @@ export default function Flow({ count }: { count: number }) {
   }
 
   return (
-    <main className="page">
+    <main className={step === "intro" ? "page home" : "page"}>
       <header className="bar">
         <Link href="/" className="brand" onClick={() => setStep("intro")}>Spot My Twin</Link>
         <Link href="/about" className="chip">How it works</Link>
       </header>
 
       {step === "intro" && (
-        <h1><span className="ln">Find your</span><span className="ln"><em>audio twin.</em></span></h1>
+        <div className="hero">
+          <h1><span className="ln">Find your</span><span className="ln twin" data-text="audio twin.">audio twin.</span></h1>
+          <Badge />
+        </div>
       )}
       <Waves tune={TUNE[step]} slim={step !== "intro"} />
 
@@ -121,7 +127,7 @@ export default function Flow({ count }: { count: number }) {
             Wrapped told you your audio twin exists. It did not tell you who. Put your signal on air, and we email you the moment theirs shows up.
           </p>
           <div className="cta">
-            <button className="btn" onClick={() => setPicking(true)}>Add your twin screenshots</button>
+            <button className="btn big" onClick={() => setPicking(true)}>Add your twin screenshots<span className="arr">→</span></button>
             <button className="link" onClick={() => setStep("card")}>or type it in</button>
           </div>
           <p className="note">
@@ -209,6 +215,19 @@ export default function Flow({ count }: { count: number }) {
         </form>
       )}
 
+      {step === "intro" && (
+        <>
+          <div className="tapes">
+            <Marquee items={SLOGANS} />
+            <Marquee items={wanted.length ? wanted : ["Is this you?", "Wanted: your audio twin", "Last heard on repeat", "Answers to your favourite song"]} reverse tone="pink" />
+          </div>
+          <Steps />
+          <div className="cta center">
+            <button className="btn big" onClick={() => { scrollTo({ top: 0, behavior: "smooth" }); setPicking(true); }}>Find my twin<span className="arr">→</span></button>
+          </div>
+        </>
+      )}
+
       <Upload open={picking} reading={reading} onClose={() => setPicking(false)} onRead={onFiles}
         onManual={() => { setPicking(false); setStep("card"); }} />
 
@@ -217,6 +236,7 @@ export default function Flow({ count }: { count: number }) {
         <Link href="/wall">The wall</Link>
         <Link href="/about">Privacy and how it works</Link>
       </footer>
+      {step === "intro" && <div className="giant" aria-hidden="true">Spot my twin</div>}
     </main>
   );
 }
