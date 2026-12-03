@@ -48,7 +48,7 @@ export default function Waves({ tune, solo = false, slim = false }: { tune: numb
     };
 
     // One ribbon = several strands of the same wave, each slightly behind the last and fainter.
-    const ribbon = (t: number, rgb: string, detune: number, phase: number, strength: number, spread: number) => {
+    const ribbon = (t: number, rgb: string, detune: number, phase: number, strength: number, spread: number, glow = 0) => {
       for (let i = STRANDS - 1; i >= 0; i--) {
         const k = i / (STRANDS - 1);
         const fade = ctx.createLinearGradient(0, 0, w, 0);
@@ -66,10 +66,21 @@ export default function Waves({ tune, solo = false, slim = false }: { tune: numb
         ctx.strokeStyle = fade;
         ctx.lineWidth = i ? 1.2 : 2.6;
         ctx.stroke();
+        // Glow: a wide faint pass under the leading strand. Far cheaper on phones than a canvas shadow.
+        if (!i && glow) {
+          ctx.globalAlpha = glow;
+          ctx.lineWidth = 12;
+          ctx.stroke();
+          ctx.lineWidth = 6;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
       }
     };
 
     const frame = (ms: number) => {
+      raf = requestAnimationFrame(frame);
+      if (!visible) return; // scrolled out of view: do no work
       resize();
       const t = still ? 0 : ms / 1000;
       cur += (target.current - cur) * 0.03;
@@ -78,20 +89,20 @@ export default function Waves({ tune, solo = false, slim = false }: { tune: numb
       const locked = off < 0.03;
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = "lighter"; // overlapping strands add up to a glow
-      ctx.shadowColor = `rgba(${GREEN},0.9)`;
-      ctx.shadowBlur = locked ? 26 + 8 * Math.sin(t * 2) : 10;
-      ribbon(t, GREEN, 0, 0, 1, 0.5);
-      ctx.shadowBlur = 0;
+      ribbon(t, GREEN, 0, 0, 1, 0.5, locked ? 0.3 + 0.08 * Math.sin(t * 2) : 0.16);
       if (soloRef.current) ribbon(t, PINK, 0.4, t * 0.25, 0.16, 0.3);
       else ribbon(t, PINK, off * 0.36, off * Math.PI, locked ? 0.95 : 0.7, 0.5 * off + 0.08);
       ctx.globalCompositeOperation = "source-over";
-      raf = requestAnimationFrame(frame);
     };
 
-    addEventListener("pointermove", onMove);
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(canvas);
+    addEventListener("pointermove", onMove, { passive: true });
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       removeEventListener("pointermove", onMove);
     };
   }, []);

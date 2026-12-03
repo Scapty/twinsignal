@@ -11,14 +11,14 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 * { box-sizing: border-box; }
-html { background: var(--ink); color-scheme: dark; overflow-x: clip; }
+html { background: var(--ink); color-scheme: dark; }
 body {
   margin: 0; min-height: 100dvh; background: var(--ink); color: var(--paper);
   font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
 /* film grain, so flat black never looks like a blank screen */
 body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.08; mix-blend-mode: overlay;
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 a { color: inherit; text-underline-offset: 3px; }
@@ -66,10 +66,10 @@ h1 .ln:nth-child(3) { animation-delay: 0.18s; }
 .band.slim { height: 96px; }
 .band::before {
   content: ""; position: absolute; inset: -30% 10%; pointer-events: none;
-  background: radial-gradient(ellipse closest-side, rgba(30, 215, 96, 0.2), rgba(30, 215, 96, 0.06) 45%, transparent 75%); filter: blur(40px);
+  background: radial-gradient(ellipse closest-side, rgba(30, 215, 96, 0.2), rgba(30, 215, 96, 0.06) 45%, transparent 75%);
   animation: breathe 6s ease-in-out infinite alternate;
 }
-@keyframes breathe { from { opacity: 0.45; transform: scaleX(0.8); } to { opacity: 1; transform: scaleX(1.1); } }
+@keyframes breathe { from { opacity: 0.45; } to { opacity: 1; } }
 .band canvas { position: relative; width: 100%; height: 100%; display: block; }
 
 .cta, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 28px; }
@@ -184,8 +184,8 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
   -webkit-text-stroke: 0.022em var(--pink); transform: translate(0.07em, 0.07em);
   animation: twin-in 1.3s var(--ease) 0.35s both;
 }
-@keyframes twin-in { from { transform: translate(0.9em, 0.35em); opacity: 0; } }
-.badge { position: absolute; right: 0; top: 4px; width: clamp(84px, 13vw, 150px); rotate: 12deg; }
+@keyframes twin-in { from { transform: translate(-0.5em, 0.4em); opacity: 0; } }
+.badge { position: absolute; right: 6px; top: 4px; width: clamp(84px, 13vw, 150px); rotate: 12deg; }
 .badge circle { fill: var(--pink); }
 .badge text { font: 700 11.5px var(--sans); letter-spacing: 0.14em; fill: var(--ink); transform-origin: 60px 60px; animation: spin 22s linear infinite; }
 .badge .star { fill: var(--ink); transform-origin: 60px 60px; animation: spin 9s linear infinite reverse; }
@@ -196,9 +196,10 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
 .cta.center { justify-content: center; margin-top: 44px; }
 
 /* two crossing tapes, edge to edge */
-.tapes { overflow-x: clip; position: relative; width: 100vw; margin: 76px 0 70px calc(50% - 50vw); height: 120px; }
-.tape { position: absolute; left: -5vw; width: 110vw; top: 30px; overflow: hidden; padding: 11px 0 9px; rotate: -3deg; background: var(--signal); color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
-.tape.pink { background: var(--pink); rotate: 2.5deg; top: 44px; }
+/* overflow: hidden (not clip) so nothing is ever wider than the screen: a wider page breaks touch scrolling on phones */
+.tapes { overflow: hidden; position: relative; width: 100vw; margin: 30px 0 24px calc(50% - 50vw); height: 210px; }
+.tape { position: absolute; left: -5vw; width: 110vw; top: 76px; overflow: hidden; padding: 11px 0 9px; rotate: -3deg; background: var(--signal); color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+.tape.pink { background: var(--pink); rotate: 2.5deg; top: 90px; }
 .tape-run { display: flex; width: max-content; animation: slide 38s linear infinite; }
 .tape.rev .tape-run { animation-direction: reverse; animation-duration: 46s; }
 .tape span { display: flex; flex: none; }
@@ -221,9 +222,12 @@ footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule);
 @media (max-width: 760px) {
   .steps { grid-template-columns: 1fr; gap: 12px; }
   .steps li:nth-child(2) { translate: 0 0; }
-  .tapes { margin: 50px 0 56px calc(50% - 50vw); height: 130px; }
-  .tape { top: 14px; rotate: -5deg; }
-  .tape.pink { top: 66px; rotate: 4deg; }
+  .tapes { margin: 14px 0 20px calc(50% - 50vw); height: 200px; }
+  .tape { top: 50px; rotate: -5deg; }
+  .tape.pink { top: 102px; rotate: 4deg; }
   .badge { top: calc(100% + 2px); z-index: 3; }
   .tape i { font-size: 1.3rem; }
 }
+
+/* phones: keep the big fixed aura still, it costs scroll smoothness */
+@media (hover: none) { body::before { animation: none; } }
