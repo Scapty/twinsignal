@@ -39,6 +39,7 @@ export default async function SignalPage({ params }: { params: Promise<{ token: 
       sameCount: me.shared_count != null && me.shared_count === other.shared_count ? me.shared_count : null,
       mine, theirs,
       email: mine && theirs ? other.email : null, // only revealed once both have confirmed
+      instagram: mine && theirs ? other.instagram : null,
       note: mine && theirs ? other.note : null,
     }];
   });

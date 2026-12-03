@@ -45,3 +45,4 @@ alter table matches enable row level security;
 alter table signals add column if not exists note text;
 alter table signals add column if not exists listed boolean not null default true;
 create index if not exists signals_wall on signals (created_at desc) where listed;
+alter table signals add column if not exists instagram text;

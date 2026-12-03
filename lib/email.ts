@@ -32,10 +32,11 @@ export const emailSignalPickedUp = (to: string, token: string, who: string) =>
     "If that sounds like your audio twin, confirm it. When you have both confirmed, you each get the other's email.",
   ], { href: `${siteUrl()}/s/${token}`, label: "See the signal" });
 
-export const emailLocked = (to: string, token: string, otherEmail: string) =>
+export const emailLocked = (to: string, token: string, otherEmail: string, otherInstagram: string | null) =>
   send(to, "Signal locked: meet your audio twin", [
     "You both confirmed. Your audio twin's email is:",
     otherEmail,
+    ...(otherInstagram ? [`Instagram: @${otherInstagram}`] : []),
     "Say hi. Start with the song.",
   ], { href: `${siteUrl()}/s/${token}`, label: "Open your signal" });
 

@@ -19,6 +19,7 @@ export async function POST(req: Request) {
   const email = String(body.email ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 200) return bad("That email does not look right.");
 
+  if (body.instagram && !/^@?[A-Za-z0-9._]{1,30}$/.test(String(body.instagram).trim())) return bad("That Instagram handle does not look right.");
   const { twin, self } = body;
   const twinAge = int(twin.age, 18, 99);
   const selfAge = int(self.age, 18, 99);
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
       .map((a: unknown) => String(a).trim().slice(0, 60)).filter(Boolean).slice(0, 4),
     shared_count: int(twin.sharedCount, 1, 500),
     genre: String(twin.genre ?? "").trim().slice(0, 60) || null,
+    instagram: String(body.instagram ?? "").trim().replace(/^@/, "").toLowerCase().match(/^[a-z0-9._]{1,30}$/)?.[0] ?? null,
     note: String(body.note ?? "").trim().slice(0, 140) || null,
     listed: body.listed !== false,
     self_city: `${selfCity.name}, ${selfCity.cc}`,

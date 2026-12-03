@@ -39,7 +39,7 @@ export default function Flow({ count }: { count: number }) {
   const [mine, setMine] = useState<string | null>(null);
 
   const [twin, setTwin] = useState({ city: "", age: "", sign: "", listens: "", joinedMonth: "", joinedYear: "", artist1: "", artist2: "", sharedCount: "", genre: "" });
-  const [self, setSelf] = useState({ age: "", sign: "", joinedMonth: "", joinedYear: "", email: "", website: "", note: "" });
+  const [self, setSelf] = useState({ age: "", sign: "", joinedMonth: "", joinedYear: "", email: "", instagram: "", website: "", note: "" });
   const [listed, setListed] = useState(true);
   const [city, setCity] = useState<CityChoice | null>(null);
   const t = (k: keyof typeof twin) => (v: string) => setTwin((s) => ({ ...s, [k]: v }));
@@ -88,7 +88,7 @@ export default function Flow({ count }: { count: number }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: self.email, website: self.website, note: self.note, listed,
+          email: self.email, website: self.website, instagram: self.instagram, note: self.note, listed,
           twin: { ...twin, artists: [twin.artist1, twin.artist2] },
           self: { age: self.age, sign: self.sign, joinedMonth: self.joinedMonth, joinedYear: self.joinedYear, cityName: city.name, cityCc: city.cc },
         }),
@@ -181,14 +181,21 @@ export default function Flow({ count }: { count: number }) {
             <div className="row"><span className="k">You joined</span>
               <Joined month={self.joinedMonth} year={self.joinedYear} onMonth={s("joinedMonth")} onYear={s("joinedYear")} />
               <small>Optional. When you joined Spotify, if you know it. Makes the match surer.</small></div>
+          </div>
+          <p className="sub">Your socials: where your twin can reach you</p>
+          <div className="rows">
             <div className="row"><label htmlFor="s-email">Email</label>
               <input id="s-email" type="email" value={self.email} onChange={(e) => s("email")(e.target.value)} placeholder="you@example.com" required autoComplete="email" />
-              <small>Only used to tell you your twin showed up. They see it only if you both confirm.</small></div>
+              <small>Required. This is how we tell you your twin showed up.</small></div>
+            <div className="row"><label htmlFor="s-ig">Instagram</label>
+              <input id="s-ig" value={self.instagram} onChange={(e) => s("instagram")(e.target.value.replace(/[^A-Za-z0-9._@]/g, "").slice(0, 31))} placeholder="@yourhandle" autoCapitalize="none" autoCorrect="off" style={{ textTransform: "none" }} />
+              <small>Optional, so you can DM each other.</small></div>
             <div className="row"><label htmlFor="s-note">Note for them</label>
               <input id="s-note" value={self.note} onChange={(e) => s("note")(e.target.value)} placeholder="Optional" maxLength={140} />
-              <small>Shown to your twin with your email, once you have both confirmed.</small></div>
+              <small>Optional.</small></div>
             <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={self.website} onChange={(e) => s("website")(e.target.value)} name="website" />
           </div>
+          <p className="note">Your socials and note are shown to one person only: your twin, after you have both confirmed.</p>
           <label className="check">
             <input type="checkbox" checked={listed} onChange={(e) => setListed(e.target.checked)} />
             <span>Show my search on the public wall. It shows your twin’s description, never yours or your email.</span>

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Waves from "./Waves";
 
-export type Hit = { id: string; who: string; theirCard: string; sharedArtists: string[]; sameCount: number | null; mine: boolean; theirs: boolean; email: string | null; note: string | null };
+export type Hit = { id: string; who: string; theirCard: string; sharedArtists: string[]; sameCount: number | null; mine: boolean; theirs: boolean; email: string | null; instagram: string | null; note: string | null };
 type Looking = { city: string; age: number; sign: string; listens: string; joined: string };
 
 /** Draws the 1080x1920 story card people post to help their twin find them. */
@@ -109,7 +109,8 @@ export default function SignalView({ token, email, looking, hits }: { token: str
           {h.email ? (
             <>
               {h.note && <p className="quote">“{h.note}”</p>}
-              <p>You both confirmed. Say hi:<br /><a className="mail" href={`mailto:${h.email}`}>{h.email}</a></p>
+              <p>You both confirmed. Say hi:<br /><a className="mail" href={`mailto:${h.email}`}>{h.email}</a>
+                {h.instagram && <><br /><a className="mail" href={`https://instagram.com/${h.instagram}`} target="_blank" rel="noreferrer">@{h.instagram} on Instagram</a></>}</p>
             </>
           ) : h.mine ? (
             <p>You confirmed. Waiting for them to do the same. We will email you.</p>

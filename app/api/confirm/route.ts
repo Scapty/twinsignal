@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const updated = await db.confirmMatch(match.id, side);
   if (updated.a_confirmed && updated.b_confirmed) {
     const [other] = await db.getSignalsByIds([side === "a" ? match.b_id : match.a_id]);
-    if (other) await Promise.all([emailLocked(me.email, me.token, other.email), emailLocked(other.email, other.token, me.email)]);
+    if (other) await Promise.all([emailLocked(me.email, me.token, other.email, other.instagram), emailLocked(other.email, other.token, me.email, me.instagram)]);
   }
   return Response.json({ ok: true });
 }
