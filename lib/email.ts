@@ -1,0 +1,45 @@
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+export function siteUrl() {
+  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+}
+
+/** Sends through Resend. Without an API key (local dev) the mail is printed instead. */
+async function send(to: string, subject: string, lines: string[], link?: { href: string; label: string }) {
+  const html = `<div style="font-family:ui-monospace,Menlo,monospace;background:#0d0c0b;color:#f1ebdf;padding:32px;font-size:15px;line-height:1.6">
+<p style="color:#ff4a1c;letter-spacing:.12em;margin:0 0 20px">TWIN SIGNAL</p>
+${lines.map((l) => `<p style="margin:0 0 14px">${esc(l)}</p>`).join("")}
+${link ? `<p style="margin:24px 0"><a href="${link.href}" style="background:#ff4a1c;color:#0d0c0b;padding:12px 18px;text-decoration:none;font-weight:700">${esc(link.label)}</a></p>` : ""}
+<p style="color:#8a8378;font-size:12px;margin-top:28px">Fan-made. Not affiliated with Spotify.</p></div>`;
+  const text = [...lines, link ? `${link.label}: ${link.href}` : ""].join("\n\n");
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    console.log(`\n[email -> ${to}] ${subject}\n${text}\n`);
+    return;
+  }
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: process.env.EMAIL_FROM || "Twin Signal <onboarding@resend.dev>", to, subject, html, text }),
+  });
+  if (!res.ok) console.error("email failed", res.status, await res.text());
+}
+
+export const emailSignalPickedUp = (to: string, token: string, who: string) =>
+  send(to, "We picked up a signal", [
+    "Someone just started broadcasting, and their card describes you.",
+    `They are ${who}.`,
+    "If that sounds like your audio twin, confirm it. When you have both confirmed, you each get the other's email.",
+  ], { href: `${siteUrl()}/s/${token}`, label: "See the signal" });
+
+export const emailLocked = (to: string, token: string, otherEmail: string) =>
+  send(to, "Signal locked: meet your audio twin", [
+    "You both confirmed. Your audio twin's email is:",
+    otherEmail,
+    "Say hi. Start with the song.",
+  ], { href: `${siteUrl()}/s/${token}`, label: "Open your signal" });
+
+export const emailYourLink = (to: string, token: string) =>
+  send(to, "Your Twin Signal link", [
+    "This email already has a signal on air. Here is the link to it.",
+  ], { href: `${siteUrl()}/s/${token}`, label: "Open your signal" });
