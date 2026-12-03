@@ -1,4 +1,4 @@
-# Twin Signal
+# Spot My Twin
 
 Find your Wrapped 2026 audio twin. You enter what your card says about your twin and a few facts about yourself; when two people's cards describe each other, both get an email, and their addresses are swapped once both confirm.
 

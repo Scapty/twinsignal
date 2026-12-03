@@ -44,7 +44,7 @@ export default function Flow({ count }: { count: number }) {
   const s = (k: keyof typeof self) => (v: string) => setSelf((p) => ({ ...p, [k]: v }));
 
   useEffect(() => {
-    try { setMine(localStorage.getItem("twinsignal")); } catch {}
+    try { setMine(localStorage.getItem("spotmytwin")); } catch {}
   }, []);
 
   async function onFiles(list: FileList | null) {
@@ -93,7 +93,7 @@ export default function Flow({ count }: { count: number }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong. Try again.");
-      try { localStorage.setItem("twinsignal", data.token); } catch {}
+      try { localStorage.setItem("spotmytwin", data.token); } catch {}
       router.push(`/s/${data.token}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
@@ -104,7 +104,7 @@ export default function Flow({ count }: { count: number }) {
   return (
     <main className="page">
       <header className="bar">
-        <Link href="/" className="brand" onClick={() => setStep("intro")}><span className="dot" />Twin Signal</Link>
+        <Link href="/" className="brand" onClick={() => setStep("intro")}><span className="dot" />Spot My Twin</Link>
         <Link href="/about" className="chip">How it works</Link>
       </header>
 

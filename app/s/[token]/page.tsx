@@ -4,7 +4,7 @@ import { store } from "@/lib/store";
 import { MONTHS } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Your signal | Twin Signal", robots: { index: false } };
+export const metadata = { title: "Your signal | Spot My Twin", robots: { index: false } };
 
 const joined = (m: number | null, y: number | null) => (y ? `${m ? MONTHS[m - 1] + " " : ""}${y}` : "");
 
@@ -15,7 +15,7 @@ export default async function SignalPage({ params }: { params: Promise<{ token: 
   if (!me) {
     return (
       <main className="page">
-        <header className="bar"><Link href="/" className="brand"><span className="dot" />Twin Signal</Link></header>
+        <header className="bar"><Link href="/" className="brand"><span className="dot" />Spot My Twin</Link></header>
         <h2>Nothing on this <em>frequency</em></h2>
         <p className="lede">This signal does not exist or was taken off air.</p>
         <div className="cta"><Link className="btn" href="/">Start a new signal</Link></div>

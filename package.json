@@ -1,5 +1,5 @@
 {
-  "name": "twinsignal",
+  "name": "spotmytwin",
   "private": true,
   "scripts": {
     "dev": "next dev",

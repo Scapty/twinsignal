@@ -1,12 +1,12 @@
 import Link from "next/link";
 
-export const metadata = { title: "How it works | Twin Signal" };
+export const metadata = { title: "How it works | Spot My Twin" };
 
 const QA: [string, string[]][] = [
   ["What is an audio twin?", [
     "In Wrapped 2026, Spotify tells you about one stranger whose listening is close to yours: the city they are near, their age, star sign, when they listen and when they joined. It gives you no name and no way to reach them.",
   ]],
-  ["How does Twin Signal find mine?", [
+  ["How does Spot My Twin find mine?", [
     "You enter what your card says about your twin, and a few of the same facts about yourself. Your twin does the same. When your card describes them and their card describes you, both of you get an email.",
     "Nothing is revealed at that point. Each of you confirms, and only then do you see each other's email address.",
   ]],
@@ -21,14 +21,14 @@ const QA: [string, string[]][] = [
     "Your email is used only to tell you about a match, and is shown to one person only after you both confirm. You can delete everything from your signal page at any time.",
   ]],
   ["Who can use it?", ["Adults only. Spotify gives audio twins to listeners aged 18 and over, and so do we."]],
-  ["Is this made by Spotify?", ["No. Twin Signal is a fan project. It is not affiliated with, endorsed by, or connected to Spotify."]],
+  ["Is this made by Spotify?", ["No. Spot My Twin is a fan project. It is not affiliated with, endorsed by, or connected to Spotify."]],
 ];
 
 export default function About() {
   return (
     <main className="page faq">
       <header className="bar">
-        <Link href="/" className="brand"><span className="dot" />Twin Signal</Link>
+        <Link href="/" className="brand"><span className="dot" />Spot My Twin</Link>
         <Link href="/" className="chip">Back</Link>
       </header>
       <h2>How it <em>works</em></h2>

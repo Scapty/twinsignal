@@ -30,7 +30,7 @@ async function storyCard(l: Looking): Promise<Blob> {
   const display = (size: number) => `900 ${size}px "Big Shoulders Display", Impact, sans-serif`;
   x.textBaseline = "top";
   x.fillStyle = "#1ed760"; x.beginPath(); x.arc(92, 172, 14, 0, 7); x.fill();
-  x.fillStyle = "#f3f1ea"; x.font = mono(34); x.fillText("TWIN SIGNAL", 124, 152);
+  x.fillStyle = "#f3f1ea"; x.font = mono(34); x.fillText("SPOT MY TWIN", 124, 152);
   x.font = display(210);
   ["LOOKING", "FOR MY"].forEach((t, i) => x.fillText(t, 76, 270 + i * 178));
   x.fillStyle = "#1ed760"; x.fillText("AUDIO TWIN", 76, 626);
@@ -57,7 +57,7 @@ export default function SignalView({ token, email, looking, hits }: { token: str
   const locked = hits.some((h) => h.email);
 
   useEffect(() => {
-    try { localStorage.setItem("twinsignal", token); } catch {}
+    try { localStorage.setItem("spotmytwin", token); } catch {}
     // While waiting, quietly check for a twin every minute.
     const id = setInterval(() => document.visibilityState === "visible" && router.refresh(), 60000);
     return () => clearInterval(id);
@@ -74,7 +74,7 @@ export default function SignalView({ token, email, looking, hits }: { token: str
   }
   async function share() {
     setBusy("share");
-    const file = new File([await storyCard(looking)], "twin-signal.png", { type: "image/png" });
+    const file = new File([await storyCard(looking)], "spot-my-twin.png", { type: "image/png" });
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file], text: `Looking for my audio twin. Is this you? ${location.origin}` }).catch(() => {});
     } else {
@@ -87,7 +87,7 @@ export default function SignalView({ token, email, looking, hits }: { token: str
   async function remove() {
     if (!confirmDelete()) return;
     await post("/api/delete", { token });
-    try { localStorage.removeItem("twinsignal"); } catch {}
+    try { localStorage.removeItem("spotmytwin"); } catch {}
     router.push("/");
   }
   const confirmDelete = () => window.confirm("Take your signal off air and delete everything you entered?");
@@ -95,7 +95,7 @@ export default function SignalView({ token, email, looking, hits }: { token: str
   return (
     <main className="page">
       <header className="bar">
-        <Link href="/" className="brand"><span className="dot" />Twin Signal</Link>
+        <Link href="/" className="brand"><span className="dot" />Spot My Twin</Link>
         <span className="chip">{locked ? "Locked" : hits.length ? "Signal picked up" : "On air"}</span>
       </header>
 
