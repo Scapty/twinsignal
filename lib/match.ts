@@ -18,8 +18,12 @@ function describes(card: Signal, person: Signal): number | null {
     const km = distanceKm(card.twin_lat, card.twin_lon, person.self_lat, person.self_lon);
     if (km > MAX_KM) return null;
     if (km <= 60) score += 1;
+  } else if (card.twin_cc) {
+    // City name not recognised (often a card in another language): fall back to the country.
+    if (card.twin_cc !== person.self_city.split(", ").pop()) return null;
+    score -= 1;
   } else if (norm(card.twin_city.split(",")[0]) !== norm(person.self_city.split(",")[0])) {
-    return null; // unknown city on the card: only an exact name match counts
+    return null; // nothing recognised: only an exact name match counts
   }
 
   // Join date is optional on the person's side: most people do not remember it.

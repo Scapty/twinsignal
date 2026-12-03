@@ -7,6 +7,7 @@ create table if not exists signals (
   twin_city text not null,
   twin_lat double precision,
   twin_lon double precision,
+  twin_cc text,
   twin_age int not null,
   twin_sign text not null,
   twin_listens text,
@@ -46,3 +47,4 @@ alter table signals add column if not exists note text;
 alter table signals add column if not exists listed boolean not null default true;
 create index if not exists signals_wall on signals (created_at desc) where listed;
 alter table signals add column if not exists instagram text;
+alter table signals add column if not exists twin_cc text;

@@ -7,5 +7,6 @@ const core = "node_modules/tesseract.js-core";
 if (existsSync(core)) {
   for (const f of readdirSync(core)) if (f.endsWith(".wasm.js")) cpSync(`${core}/${f}`, `${out}/${f}`);
   cpSync("node_modules/tesseract.js/dist/worker.min.js", `${out}/worker.min.js`);
-  cpSync("node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz", `${out}/eng.traineddata.gz`);
+  const data = "node_modules/@tesseract.js-data";
+  for (const lang of readdirSync(data)) cpSync(`${data}/${lang}/4.0.0_best_int/${lang}.traineddata.gz`, `${out}/${lang}.traineddata.gz`);
 }

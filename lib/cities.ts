@@ -18,11 +18,14 @@ for (const c of CITIES) {
 }
 
 // Country names as a Wrapped card may print them -> ISO code.
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+const LOCALES = ["en", "fr", "es", "pt", "de", "it", "nl", "pl", "tr", "sv", "da", "nb", "fi", "id", "cs", "ro", "hu"];
 const countryToCode = new Map<string, string>();
-for (const cc of new Set(CITIES.map((c) => c.cc))) {
-  const n = regionNames.of(cc);
-  if (n) countryToCode.set(norm(n), cc);
+for (const locale of LOCALES) {
+  const regionNames = new Intl.DisplayNames([locale], { type: "region" });
+  for (const cc of new Set(CITIES.map((c) => c.cc))) {
+    const n = regionNames.of(cc);
+    if (n && !countryToCode.has(norm(n))) countryToCode.set(norm(n), cc);
+  }
 }
 for (const [alias, cc] of Object.entries({
   england: "GB", scotland: "GB", wales: "GB", "northern ireland": "GB", uk: "GB", "great britain": "GB",
@@ -49,14 +52,17 @@ export function findCity(name: string, cc: string): City | null {
   return byName.get(norm(name))?.find((c) => c.cc === cc) ?? null;
 }
 
-/** Resolve a card's "City, Country" line to coordinates, if we know the city. */
-export function resolveCardCity(text: string): City | null {
+/**
+ * Resolve a card's "City, Country" line. A card in another language may spell the city
+ * its own way ("Londres"), so the country is resolved separately and kept as a fallback.
+ */
+export function resolveCardCity(text: string): { city: City | null; cc: string | null } {
   const parts = text.split(",").map((p) => p.trim()).filter(Boolean);
-  if (!parts.length) return null;
-  const candidates = byName.get(norm(parts[0]));
-  if (!candidates) return null;
-  const cc = parts.length > 1 ? countryToCode.get(norm(parts[parts.length - 1])) : undefined;
-  return (cc && candidates.find((c) => c.cc === cc)) || candidates[0]; // sorted by population
+  if (!parts.length) return { city: null, cc: null };
+  const cc = (parts.length > 1 && countryToCode.get(norm(parts[parts.length - 1]))) || null;
+  const candidates = byName.get(norm(parts[0])) ?? [];
+  const city = (cc ? candidates.find((c) => c.cc === cc) : candidates[0]) ?? null; // sorted by population
+  return { city, cc: city?.cc ?? cc };
 }
 
 export function distanceKm(aLat: number, aLon: number, bLat: number, bLon: number): number {

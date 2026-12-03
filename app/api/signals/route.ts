@@ -42,8 +42,9 @@ export async function POST(req: Request) {
   const row: NewSignal = {
     email,
     twin_city: twinCity,
-    twin_lat: card?.lat ?? null,
-    twin_lon: card?.lon ?? null,
+    twin_lat: card.city?.lat ?? null,
+    twin_lon: card.city?.lon ?? null,
+    twin_cc: card.cc,
     twin_age: twinAge,
     twin_sign: twin.sign,
     twin_listens: (LISTENS as readonly string[]).includes(twin.listens) ? twin.listens : null,

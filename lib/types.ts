@@ -32,6 +32,7 @@ export type Signal = {
   twin_city: string;
   twin_lat: number | null;
   twin_lon: number | null;
+  twin_cc: string | null; // country code, known even when the city name is not
   twin_age: number;
   twin_sign: string;
   twin_listens: string | null;

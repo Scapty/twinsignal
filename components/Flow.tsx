@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { isLinkScreen, parseCard, parseLink } from "@/lib/parse";
+import { isCardScreen, parseCard, parseLink, type OcrPage } from "@/lib/parse";
 import { LISTENS } from "@/lib/types";
 import { CityField, Joined, Pick, SignPick, type CityChoice } from "./Fields";
 import { Badge, Marquee, Steps } from "./Decor";
@@ -12,18 +12,31 @@ import Waves from "./Waves";
 type Step = "intro" | "card" | "you";
 const TUNE: Record<Step, number> = { intro: 0, card: 0.45, you: 0.78 };
 
-async function readScreenshots(files: File[]): Promise<string[]> {
+// Reading models we ship besides English, keyed by browser language. The Spotify app follows
+// the phone's language, so the browser's language is a good guess for the screenshot's.
+const OCR_LANGS: Record<string, string> = { fr: "fra", de: "deu", es: "spa", pt: "por", it: "ita", nl: "nld", pl: "pol", tr: "tur", sv: "swe" };
+
+async function readScreenshots(files: File[]): Promise<OcrPage[]> {
   const { createWorker } = await import("tesseract.js");
+  const local = navigator.languages.map((l) => OCR_LANGS[l.slice(0, 2).toLowerCase()]).find(Boolean);
   // The engine is served from this site and runs in the browser: the image is never uploaded.
-  const worker = await createWorker("eng", 1, {
+  const worker = await createWorker(local ? [local, "eng"] : "eng", 1, {
     workerPath: `${location.origin}/ocr/worker.min.js`,
     corePath: `${location.origin}/ocr`,
     langPath: `${location.origin}/ocr`,
   });
   try {
-    const texts: string[] = [];
-    for (const file of files) texts.push((await worker.recognize(file)).data.text);
-    return texts;
+    const pages: OcrPage[] = [];
+    for (const file of files) {
+      const { width, height } = await createImageBitmap(file);
+      const { data } = await worker.recognize(file, {}, { blocks: true });
+      // Keep each word with its position, as fractions of the image, so the card can be read by layout.
+      const words = (data.blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)))
+        .map((w) => ({ text: w.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N},.]+$/gu, ""), x: (w.bbox.x0 + w.bbox.x1) / 2 / width, y: (w.bbox.y0 + w.bbox.y1) / 2 / height, h: (w.bbox.y1 - w.bbox.y0) / height }))
+        .filter((w) => w.text);
+      pages.push({ text: data.text, words });
+    }
+    return pages;
   } finally {
     await worker.terminate();
   }
@@ -58,12 +71,12 @@ export default function Flow({ count, wanted }: { count: number; wanted: string[
     setReadNote("");
     try {
       let gotCard = false;
-      for (const text of await readScreenshots(files)) {
-        if (isLinkScreen(text)) {
-          const link = parseLink(text);
+      for (const page of await readScreenshots(files)) {
+        if (!isCardScreen(page)) {
+          const link = parseLink(page);
           setTwin((p) => ({ ...p, artist1: link.artist1, artist2: link.artist2, sharedCount: link.sharedCount ? String(link.sharedCount) : "", genre: link.genre }));
         } else {
-          const card = parseCard(text);
+          const card = parseCard(page);
           gotCard = Boolean(card.city && card.age && card.sign);
           setTwin((p) => ({
             ...p,
