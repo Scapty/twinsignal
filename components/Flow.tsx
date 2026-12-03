@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { isLinkScreen, parseCard, parseLink } from "@/lib/parse";
 import { LISTENS } from "@/lib/types";
 import { CityField, Joined, Pick, SignPick, type CityChoice } from "./Fields";
+import Upload from "./Upload";
 import Waves from "./Waves";
 
 type Step = "intro" | "card" | "you";
@@ -29,7 +30,7 @@ async function readScreenshots(files: File[]): Promise<string[]> {
 
 export default function Flow({ count }: { count: number }) {
   const router = useRouter();
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [picking, setPicking] = useState(false);
   const [step, setStep] = useState<Step>("intro");
   const [reading, setReading] = useState(false);
   const [readNote, setReadNote] = useState("");
@@ -38,7 +39,8 @@ export default function Flow({ count }: { count: number }) {
   const [mine, setMine] = useState<string | null>(null);
 
   const [twin, setTwin] = useState({ city: "", age: "", sign: "", listens: "", joinedMonth: "", joinedYear: "", artist1: "", artist2: "", sharedCount: "", genre: "" });
-  const [self, setSelf] = useState({ age: "", sign: "", joinedMonth: "", joinedYear: "", email: "", website: "" });
+  const [self, setSelf] = useState({ age: "", sign: "", joinedMonth: "", joinedYear: "", email: "", website: "", note: "" });
+  const [listed, setListed] = useState(true);
   const [city, setCity] = useState<CityChoice | null>(null);
   const t = (k: keyof typeof twin) => (v: string) => setTwin((s) => ({ ...s, [k]: v }));
   const s = (k: keyof typeof self) => (v: string) => setSelf((p) => ({ ...p, [k]: v }));
@@ -47,8 +49,7 @@ export default function Flow({ count }: { count: number }) {
     try { setMine(localStorage.getItem("spotmytwin")); } catch {}
   }, []);
 
-  async function onFiles(list: FileList | null) {
-    const files = Array.from(list ?? []).slice(0, 2);
+  async function onFiles(files: File[]) {
     if (!files.length) return;
     setReading(true);
     setReadNote("");
@@ -73,6 +74,7 @@ export default function Flow({ count }: { count: number }) {
       setReadNote("We could not read that image. Type the details in instead.");
     }
     setReading(false);
+    setPicking(false);
     setStep("card");
   }
 
@@ -86,7 +88,7 @@ export default function Flow({ count }: { count: number }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: self.email, website: self.website,
+          email: self.email, website: self.website, note: self.note, listed,
           twin: { ...twin, artists: [twin.artist1, twin.artist2] },
           self: { age: self.age, sign: self.sign, joinedMonth: self.joinedMonth, joinedYear: self.joinedYear, cityName: city.name, cityCc: city.cc },
         }),
@@ -104,12 +106,12 @@ export default function Flow({ count }: { count: number }) {
   return (
     <main className="page">
       <header className="bar">
-        <Link href="/" className="brand" onClick={() => setStep("intro")}><span className="dot" />Spot My Twin</Link>
+        <Link href="/" className="brand" onClick={() => setStep("intro")}>Spot My Twin</Link>
         <Link href="/about" className="chip">How it works</Link>
       </header>
 
       {step === "intro" && (
-        <h1><span className="ln">Someone</span><span className="ln">is playing</span><span className="ln"><em>your songs.</em></span></h1>
+        <h1><span className="ln">Find your</span><span className="ln"><em>audio twin.</em></span></h1>
       )}
       <Waves tune={TUNE[step]} slim={step !== "intro"} />
 
@@ -119,17 +121,16 @@ export default function Flow({ count }: { count: number }) {
             Wrapped told you your audio twin exists. It did not tell you who. Put your signal on air, and we email you the moment theirs shows up.
           </p>
           <div className="cta">
-            <button className="btn" disabled={reading} onClick={() => fileRef.current?.click()}>
-              {reading ? <><span className="spin" />Reading your screenshots</> : "Add your twin screenshots"}
-            </button>
+            <button className="btn" onClick={() => setPicking(true)}>Add your twin screenshots</button>
             <button className="link" onClick={() => setStep("card")}>or type it in</button>
-            <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => onFiles(e.target.files)} />
           </div>
           <p className="note">
             Two Wrapped screens: “Your audio twin is close to” and “How you’re connected”. They are read on your device and never uploaded.
           </p>
           {mine && <p className="note"><Link href={`/s/${mine}`}>You are already on air. Open your signal →</Link></p>}
-          {count > 0 && <p className="note">{count.toLocaleString("en")} {count === 1 ? "signal" : "signals"} on air right now.</p>}
+          {count > 0 && (
+            <p className="live"><strong>{count.toLocaleString("en")}</strong> {count === 1 ? "person is" : "people are"} looking for their twin. <Link href="/wall">See the wall</Link></p>
+          )}
         </div>
       )}
 
@@ -183,8 +184,15 @@ export default function Flow({ count }: { count: number }) {
             <div className="row"><label htmlFor="s-email">Email</label>
               <input id="s-email" type="email" value={self.email} onChange={(e) => s("email")(e.target.value)} placeholder="you@example.com" required autoComplete="email" />
               <small>Only used to tell you your twin showed up. They see it only if you both confirm.</small></div>
+            <div className="row"><label htmlFor="s-note">Note for them</label>
+              <input id="s-note" value={self.note} onChange={(e) => s("note")(e.target.value)} placeholder="Optional" maxLength={140} />
+              <small>Shown to your twin with your email, once you have both confirmed.</small></div>
             <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={self.website} onChange={(e) => s("website")(e.target.value)} name="website" />
           </div>
+          <label className="check">
+            <input type="checkbox" checked={listed} onChange={(e) => setListed(e.target.checked)} />
+            <span>Show my search on the public wall. It shows your twin’s description, never yours or your email.</span>
+          </label>
           {error && <p className="error" role="alert">{error}</p>}
           <div className="actions">
             <button className="btn" disabled={busy}>{busy ? <><span className="spin" />Going on air</> : "Go on air"}</button>
@@ -194,8 +202,12 @@ export default function Flow({ count }: { count: number }) {
         </form>
       )}
 
+      <Upload open={picking} reading={reading} onClose={() => setPicking(false)} onRead={onFiles}
+        onManual={() => { setPicking(false); setStep("card"); }} />
+
       <footer>
         <span>Fan-made. Not affiliated with Spotify.</span>
+        <Link href="/wall">The wall</Link>
         <Link href="/about">Privacy and how it works</Link>
       </footer>
     </main>

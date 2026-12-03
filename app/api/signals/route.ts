@@ -52,6 +52,8 @@ export async function POST(req: Request) {
       .map((a: unknown) => String(a).trim().slice(0, 60)).filter(Boolean).slice(0, 4),
     shared_count: int(twin.sharedCount, 1, 500),
     genre: String(twin.genre ?? "").trim().slice(0, 60) || null,
+    note: String(body.note ?? "").trim().slice(0, 140) || null,
+    listed: body.listed !== false,
     self_city: `${selfCity.name}, ${selfCity.cc}`,
     self_lat: selfCity.lat,
     self_lon: selfCity.lon,

@@ -5,7 +5,12 @@ import type { Match, Signal } from "./types";
 
 export type NewSignal = Omit<Signal, "id" | "token" | "created_at">;
 
+/** What the public wall shows: the description of the twin being looked for, never the person looking. */
+export type WallItem = Pick<Signal, "id" | "twin_city" | "twin_age" | "twin_sign" | "twin_listens" | "twin_joined_month" | "twin_joined_year" | "artists" | "genre">;
+const WALL = "id,twin_city,twin_age,twin_sign,twin_listens,twin_joined_month,twin_joined_year,artists,genre";
+
 export interface Store {
+  listWall(city: string, limit: number): Promise<WallItem[]>;
   createSignal(s: NewSignal): Promise<Signal>;
   getSignalByToken(token: string): Promise<Signal | null>;
   getSignalByEmail(email: string): Promise<Signal | null>;
@@ -45,6 +50,11 @@ function supabaseStore(db: SupabaseClient): Store {
     getMatchesFor: async (id) => (await one<Match[]>(db.from("matches").select().or(`a_id.eq.${id},b_id.eq.${id}`).order("score", { ascending: false }))) ?? [],
     getMatch: (id) => one<Match>(db.from("matches").select().eq("id", id).maybeSingle()),
     confirmMatch: async (id, side) => (await one<Match>(db.from("matches").update({ [`${side}_confirmed`]: true }).eq("id", id).select().single()))!,
+    listWall: async (city, limit) => {
+      let q = db.from("signals").select(WALL).eq("listed", true);
+      if (city) q = q.ilike("twin_city", `%${city.replace(/[%_\\]/g, "")}%`);
+      return (await one<WallItem[]>(q.order("created_at", { ascending: false }).limit(limit))) ?? [];
+    },
     countSignals: async () => {
       const { count, error } = await db.from("signals").select("id", { count: "exact", head: true });
       if (error) throw new Error(error.message);
@@ -96,6 +106,8 @@ function fileStore(): Store {
       save(d);
       return m;
     },
+    listWall: async (city, limit) =>
+      load().signals.filter((s) => s.listed && s.twin_city.toLowerCase().includes(city.toLowerCase())).reverse().slice(0, limit),
     countSignals: async () => load().signals.length,
   };
 }

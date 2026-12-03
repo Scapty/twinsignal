@@ -40,3 +40,8 @@ create index if not exists matches_b on matches (b_id);
 -- No policies: only the server (service role key) can read or write.
 alter table signals enable row level security;
 alter table matches enable row level security;
+
+-- Added after the first release. Safe to run again.
+alter table signals add column if not exists note text;
+alter table signals add column if not exists listed boolean not null default true;
+create index if not exists signals_wall on signals (created_at desc) where listed;

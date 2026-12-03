@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Waves from "./Waves";
 
-export type Hit = { id: string; who: string; theirCard: string; sharedArtists: string[]; sameCount: number | null; mine: boolean; theirs: boolean; email: string | null };
+export type Hit = { id: string; who: string; theirCard: string; sharedArtists: string[]; sameCount: number | null; mine: boolean; theirs: boolean; email: string | null; note: string | null };
 type Looking = { city: string; age: number; sign: string; listens: string; joined: string };
 
 /** Draws the 1080x1920 story card people post to help their twin find them. */
@@ -29,8 +29,7 @@ async function storyCard(l: Looking): Promise<Blob> {
   const mono = (size: number) => `600 ${size}px "DM Sans", sans-serif`;
   const display = (size: number) => `900 ${size}px "Big Shoulders Display", Impact, sans-serif`;
   x.textBaseline = "top";
-  x.fillStyle = "#1ed760"; x.beginPath(); x.arc(92, 172, 14, 0, 7); x.fill();
-  x.fillStyle = "#f3f1ea"; x.font = mono(34); x.fillText("SPOT MY TWIN", 124, 152);
+    x.fillStyle = "#f3f1ea"; x.font = mono(34); x.fillText("SPOT MY TWIN", 76, 152);
   x.font = display(210);
   ["LOOKING", "FOR MY"].forEach((t, i) => x.fillText(t, 76, 270 + i * 178));
   x.fillStyle = "#1ed760"; x.fillText("AUDIO TWIN", 76, 626);
@@ -95,7 +94,7 @@ export default function SignalView({ token, email, looking, hits }: { token: str
   return (
     <main className="page">
       <header className="bar">
-        <Link href="/" className="brand"><span className="dot" />Spot My Twin</Link>
+        <Link href="/" className="brand">Spot My Twin</Link>
         <span className="chip">{locked ? "Locked" : hits.length ? "Signal picked up" : "On air"}</span>
       </header>
 
@@ -108,7 +107,10 @@ export default function SignalView({ token, email, looking, hits }: { token: str
           <h2>{h.who}</h2>
           <p className="dim">Their card says their twin is: {h.theirCard}.{h.sharedArtists.length > 0 && ` You both named ${h.sharedArtists.join(" and ")}.`}{h.sameCount != null && ` You both have ${h.sameCount} top artists in common.`}</p>
           {h.email ? (
-            <p>You both confirmed. Say hi:<br /><a className="mail" href={`mailto:${h.email}`}>{h.email}</a></p>
+            <>
+              {h.note && <p className="quote">“{h.note}”</p>}
+              <p>You both confirmed. Say hi:<br /><a className="mail" href={`mailto:${h.email}`}>{h.email}</a></p>
+            </>
           ) : h.mine ? (
             <p>You confirmed. Waiting for them to do the same. We will email you.</p>
           ) : (

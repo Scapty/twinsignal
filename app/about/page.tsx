@@ -18,6 +18,7 @@ const QA: [string, string[]][] = [
   ]],
   ["What do you store?", [
     "The twin details you confirm, your age, star sign, the big city you picked, your join date if you gave it, and your email. No account, no Spotify login, no tracking, no ads.",
+    "Your search, which describes your twin and not you, appears on the public wall unless you untick that box.",
     "Your email is used only to tell you about a match, and is shown to one person only after you both confirm. You can delete everything from your signal page at any time.",
   ]],
   ["Who can use it?", ["Adults only. Spotify gives audio twins to listeners aged 18 and over, and so do we."]],
@@ -28,7 +29,7 @@ export default function About() {
   return (
     <main className="page faq">
       <header className="bar">
-        <Link href="/" className="brand"><span className="dot" />Spot My Twin</Link>
+        <Link href="/" className="brand">Spot My Twin</Link>
         <Link href="/" className="chip">Back</Link>
       </header>
       <h2>How it <em>works</em></h2>

@@ -15,7 +15,7 @@ export default async function SignalPage({ params }: { params: Promise<{ token: 
   if (!me) {
     return (
       <main className="page">
-        <header className="bar"><Link href="/" className="brand"><span className="dot" />Spot My Twin</Link></header>
+        <header className="bar"><Link href="/" className="brand">Spot My Twin</Link></header>
         <h2>Nothing on this <em>frequency</em></h2>
         <p className="lede">This signal does not exist or was taken off air.</p>
         <div className="cta"><Link className="btn" href="/">Start a new signal</Link></div>
@@ -39,6 +39,7 @@ export default async function SignalPage({ params }: { params: Promise<{ token: 
       sameCount: me.shared_count != null && me.shared_count === other.shared_count ? me.shared_count : null,
       mine, theirs,
       email: mine && theirs ? other.email : null, // only revealed once both have confirmed
+      note: mine && theirs ? other.note : null,
     }];
   });
 

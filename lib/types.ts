@@ -40,6 +40,8 @@ export type Signal = {
   artists: string[];
   shared_count: number | null; // "N of your top artists are the same"
   genre: string | null; // shared top genre
+  note: string | null; // shown to the twin once both have confirmed
+  listed: boolean; // twin description visible on the public wall
   self_city: string;
   self_lat: number;
   self_lon: number;
