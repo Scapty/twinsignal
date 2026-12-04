@@ -12,6 +12,16 @@ const int = (v: unknown, min: number, max: number) => {
 const isSign = (v: unknown): v is string => (SIGNS as readonly string[]).includes(v as string);
 
 export async function POST(req: Request) {
+  try {
+    return await handle(req);
+  } catch (err) {
+    // Always answer in JSON, so the form can show a message instead of a parsing error.
+    console.error("signup failed:", err);
+    return bad("Something went wrong on our side. Please try again in a minute.", 500);
+  }
+}
+
+async function handle(req: Request) {
   const body = await req.json().catch(() => null);
   if (!body?.twin || !body?.self) return bad("Bad request");
   if (body.website) return Response.json({ token: "ok" }); // honeypot field, only bots fill it

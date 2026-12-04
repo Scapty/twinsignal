@@ -34,7 +34,19 @@ function supabaseStore(db: SupabaseClient): Store {
     return data;
   };
   return {
-    createSignal: async (s) => (await one<Signal>(db.from("signals").insert({ ...s, token: newToken() }).select().single()))!,
+    createSignal: async (s) => {
+      // If the database is behind the code (a column from a later release is missing),
+      // drop that column and try again rather than refusing the signup.
+      const row: Record<string, unknown> = { ...s, token: newToken() };
+      for (let attempt = 0; ; attempt++) {
+        const { data, error } = await db.from("signals").insert(row).select().single();
+        if (!error) return data as Signal;
+        const missing = error.code === "PGRST204" ? error.message.match(/'(\w+)' column/)?.[1] : undefined;
+        if (!missing || !(missing in row) || attempt > 8) throw new Error(error.message);
+        console.error(`signals.${missing} is missing in the database: run supabase/schema.sql`);
+        delete row[missing];
+      }
+    },
     getSignalByToken: (token) => one<Signal>(db.from("signals").select().eq("token", token).maybeSingle()),
     getSignalByEmail: (email) => one<Signal>(db.from("signals").select().eq("email", email).maybeSingle()),
     getSignalsByIds: async (ids) => (ids.length ? (await one<Signal[]>(db.from("signals").select().in("id", ids))) ?? [] : []),

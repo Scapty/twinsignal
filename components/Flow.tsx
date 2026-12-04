@@ -109,8 +109,8 @@ export default function Flow({ count, wanted }: { count: number; wanted: string[
           self: { age: self.age, sign: self.sign, joinedMonth: self.joinedMonth, joinedYear: self.joinedYear, cityName: city.name, cityCc: city.cc },
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong. Try again.");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) throw new Error(data.error || "Something went wrong on our side. Please try again in a minute.");
       try { localStorage.setItem("spotmytwin", data.token); } catch {}
       router.push(`/s/${data.token}`);
     } catch (err) {
