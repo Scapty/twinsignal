@@ -48,3 +48,24 @@ export const emailYourLink = (to: string, token: string) =>
   send(to, "Your Spot My Twin link", [
     "This email already has a signal on air. Here is the link to it.",
   ], { href: `${siteUrl()}/s/${token}`, label: "Open your signal" });
+
+const lastAlert = new Map<string, number>();
+
+/** Tells the site owner (ALERT_EMAIL) that something broke. At most one mail per problem every 15 minutes. */
+export async function alertOwner(problem: string, detail: unknown) {
+  const to = process.env.ALERT_EMAIL;
+  if (!to) return;
+  const now = Date.now();
+  if (now - (lastAlert.get(problem) ?? 0) < 15 * 60_000) return;
+  lastAlert.set(problem, now);
+  const text = detail instanceof Error ? detail.stack || detail.message : String(detail);
+  try {
+    await send(to, `Spot My Twin alert: ${problem}`, [
+      `${problem} at ${new Date(now).toISOString()}.`,
+      text.slice(0, 1500),
+      "Further alerts for this problem are muted for 15 minutes. Full logs are in Vercel.",
+    ]);
+  } catch (err) {
+    console.error("alert failed:", err);
+  }
+}

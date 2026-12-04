@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { Match, Signal } from "./types";
+import { alertOwner } from "./email";
 
 export type NewSignal = Omit<Signal, "id" | "token" | "created_at">;
 
@@ -44,6 +45,7 @@ function supabaseStore(db: SupabaseClient): Store {
         const missing = error.code === "PGRST204" ? error.message.match(/'(\w+)' column/)?.[1] : undefined;
         if (!missing || !(missing in row) || attempt > 8) throw new Error(error.message);
         console.error(`signals.${missing} is missing in the database: run supabase/schema.sql`);
+        await alertOwner("A database column is missing", `signals.${missing} does not exist, so it is not being saved. Run supabase/schema.sql in the Supabase SQL editor.`);
         delete row[missing];
       }
     },

@@ -1,5 +1,5 @@
 import { findCity, resolveCardCity } from "@/lib/cities";
-import { emailSignalPickedUp, emailYourLink } from "@/lib/email";
+import { alertOwner, emailSignalPickedUp, emailYourLink } from "@/lib/email";
 import { scoreMatch } from "@/lib/match";
 import { store, type NewSignal } from "@/lib/store";
 import { LISTENS, SIGNS } from "@/lib/types";
@@ -17,6 +17,7 @@ export async function POST(req: Request) {
   } catch (err) {
     // Always answer in JSON, so the form can show a message instead of a parsing error.
     console.error("signup failed:", err);
+    await alertOwner("Signups are failing", err);
     return bad("Something went wrong on our side. Please try again in a minute.", 500);
   }
 }
